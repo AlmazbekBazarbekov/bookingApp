@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @RestController
 @RequestMapping("/reservation")
@@ -54,6 +55,17 @@ public class ReservationController {
             reservationService.deleteReservation(id);
             return ResponseEntity.ok().build();
         } catch (NoSuchFieldException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+    }
+
+    @PostMapping("/{id}/approve")
+    public ResponseEntity<Reservation> approveReservation(@PathVariable("id") Long id) throws NoSuchFieldException {
+        logger.info("Approve reservation {}", id);
+        try{
+            var reservationApprove = reservationService.approveReservation(id);
+            return ResponseEntity.ok(reservationApprove);
+        } catch (NoSuchElementException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
     }
