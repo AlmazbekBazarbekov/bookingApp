@@ -1,19 +1,17 @@
 package com.albibey.bookingApp;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
 
-import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.stream.Collectors;
 
 @Service
 public class ReservationService {
 
+    private final static Logger log = LoggerFactory.getLogger(ReservationService.class.getName());
 
 
     private final ReservationRepository repository;
@@ -44,7 +42,7 @@ public class ReservationService {
             throw new IllegalArgumentException("Id shoud be empty");
         }
         if (reservation.status() != null){
-            throw new IllegalArgumentException("Status shoud be empty");
+            throw new IllegalStateException("Status shoud be empty");
         }
         var newEntityReservation = new ReservationEntity(
                 null,
@@ -78,11 +76,13 @@ public class ReservationService {
         return toDomainReservation(updatedReservation);
     }
 
-    public void deleteReservation(Long id) throws NoSuchFieldException {
+    @Transactional
+    public void cancelReservation(Long id) throws NoSuchFieldException {
         if (!repository.existsById(id)) {
             throw new EntityNotFoundException("Not found such reservation by id = " + id);
         }
-        repository.deleteById(id);
+        repository.setStatus(id, ReservationStatus.CANCELLED);
+        log.info("Successfully cancelled reservation with id = " + id);
     }
 
     public Reservation approveReservation(Long id) throws NoSuchFieldException {
