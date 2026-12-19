@@ -13,15 +13,15 @@ public class ReservationService {
 
     private final static Logger log = LoggerFactory.getLogger(ReservationService.class.getName());
 
-
     private final ReservationRepository repository;
+
 
     public ReservationService(ReservationRepository repository) {
         this.repository = repository;
     }
 
-    public Reservation getReservationById(Long id) throws NoSuchFieldException {
 
+    public Reservation getReservationById(Long id)  {
         ReservationEntity reservationEntity = repository.findById(id).
                 orElseThrow(() -> new EntityNotFoundException("Not found such reservation by id = " + id));
 
@@ -30,19 +30,17 @@ public class ReservationService {
 
 
     public List<Reservation> findAllReservations() {
-
         List<ReservationEntity> allEntities = repository.findAll();
-
         return allEntities.stream()
                 .map(this::toDomainReservation).toList();
     }
 
     public Reservation createReservation(Reservation reservation) {
-        if(reservation.id() != null) {
-            throw new IllegalArgumentException("Id shoud be empty");
-        }
         if (reservation.status() != null){
             throw new IllegalStateException("Status shoud be empty");
+        }
+        if(!reservation.endDate().isAfter(reservation.startDate())){
+            throw new IllegalArgumentException("End date should be after start date");
         }
         var newEntityReservation = new ReservationEntity(
                 null,
@@ -63,6 +61,10 @@ public class ReservationService {
             throw new IllegalArgumentException("Status of a reservaton is " + reservationEntity.getStatus());
         }
 
+        if(!reservationToUpdate.endDate().isAfter(reservationToUpdate.startDate())){
+            throw new IllegalArgumentException("End date should be after start date");
+        }
+
         var reservationToSave = new ReservationEntity(
                 reservationEntity.getId(),
                 reservationToUpdate.userId(),
@@ -77,15 +79,20 @@ public class ReservationService {
     }
 
     @Transactional
-    public void cancelReservation(Long id) throws NoSuchFieldException {
-        if (!repository.existsById(id)) {
-            throw new EntityNotFoundException("Not found such reservation by id = " + id);
+    public void cancelReservation(Long id){
+        var reservationEntity = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Not found such reservation by id = " + id));
+        if(reservationEntity.getStatus().equals(ReservationStatus.APPROVED)){
+            throw new IllegalStateException("Status of a reservaton is " + reservationEntity.getStatus() + "please contact to the manager");
+        }
+        if(reservationEntity.getStatus().equals(ReservationStatus.CANCELLED)){
+            throw new IllegalStateException("Status of a reservaton is " + reservationEntity.getStatus() + "you can't cancel the reservation");
         }
         repository.setStatus(id, ReservationStatus.CANCELLED);
         log.info("Successfully cancelled reservation with id = " + id);
     }
 
-    public Reservation approveReservation(Long id) throws NoSuchFieldException {
+    public Reservation approveReservation(Long id){
         var reservationEntity = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Not found such reservation by id = " + id));
         if(reservationEntity.getStatus() != ReservationStatus.PENDING) {
