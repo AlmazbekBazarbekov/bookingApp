@@ -1,4 +1,4 @@
-package com.albibey.bookingApp;
+package com.albibey.bookingApp.reservations;
 
 public enum ReservationStatus {
     PENDING,

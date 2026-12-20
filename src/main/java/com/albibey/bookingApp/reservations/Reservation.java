@@ -1,4 +1,4 @@
-package com.albibey.bookingApp;
+package com.albibey.bookingApp.reservations;
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;

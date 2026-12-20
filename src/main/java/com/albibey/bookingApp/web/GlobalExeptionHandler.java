@@ -1,4 +1,4 @@
-package com.albibey.bookingApp;
+package com.albibey.bookingApp.web;
 
 
 import jakarta.persistence.EntityNotFoundException;

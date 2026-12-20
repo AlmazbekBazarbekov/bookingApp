@@ -1,4 +1,4 @@
-package com.albibey.bookingApp;
+package com.albibey.bookingApp.reservations;
 
 
 import jakarta.persistence.*;
@@ -13,20 +13,20 @@ public class ReservationEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "userId")
+    @Column(name = "userId", nullable = false)
     private Long userId;
 
-    @Column(name = "roomId")
+    @Column(name = "roomId", nullable = false)
     private Long roomId;
 
-    @Column(name = "startDate")
+    @Column(name = "startDate", nullable = false)
     private LocalDate startDate;
 
-    @Column(name = "endDate")
+    @Column(name = "endDate", nullable = false)
     private LocalDate endDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status")
+    @Column(name = "status", nullable = false)
     private ReservationStatus status;
 
     public ReservationEntity(Long id, Long userId, Long roomId, LocalDate startDate, LocalDate endDate, ReservationStatus status) {
